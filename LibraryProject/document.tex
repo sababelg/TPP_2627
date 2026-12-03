@@ -1,0 +1,166 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm]{geometry}
+\usepackage{fontspec}
+\IfFontExistsTF{Times New Roman}{\setmainfont{Times New Roman}}{\setmainfont{Liberation Serif}}
+\IfFontExistsTF{Consolas}{\setmonofont{Consolas}}{\setmonofont{Liberation Mono}}
+\newcommand{\cs}[1]{\texttt{\detokenize{#1}}}
+
+\begin{document}
+	\begin{center}
+		{\LARGE\bfseries Проект 1. Книжная библиотека\par}
+		\vspace{3pt}
+		{\large Архитектура классов и методов на C\#\par}
+	\end{center}
+	
+	\section*{Publications}
+	
+	Один объект описывает один экземпляр издания. Статический список \cs{catalog} хранит весь фонд, включая выданные экземпляры. При запуске он пуст.
+	
+	\textbf{Поля}
+	\begin{verbatim}
+		private readonly string author;
+		private readonly string title;
+		private readonly int year;
+		private bool isIssued;
+		private static int nextId = 1;
+		private static List<Publications> catalog =
+		new List<Publications>();
+	\end{verbatim}
+	
+	\cs{author} — автор или редактор, \cs{title} — название, \cs{year} — год издания. Поле \cs{isIssued} показывает, выдан ли экземпляр. Значение \cs{false} означает, что он свободен. \cs{nextId} — номер для следующего экземпляра.
+	
+	\textbf{Свойства для чтения}
+	
+	\cs{Id} хранит номер экземпляра. Свойства \cs{Author}, \cs{Title}, \cs{Year} и \cs{IsIssued} дают прочитать соответствующие поля, в том числе при фильтрации каталога.
+	
+	\begin{verbatim}
+		public int Id { get; }
+		public string Author => author;
+		public string Title => title;
+		public int Year => year;
+		public bool IsIssued => isIssued;
+	\end{verbatim}
+	
+	\textbf{Конструктор.} \cs{public Publications(string author, string title, int year)} сохраняет данные, ставит \cs{isIssued = false}, присваивает \cs{Id} из общего счётчика и увеличивает счётчик на один.
+	
+	\textbf{Методы}
+	\begin{itemize}
+		\item \cs{public override string ToString()} возвращает номер, название, автора, год и статус экземпляра. Наследники дополняют эту строку.
+		\item \cs{public static bool Add(Publications publication)} добавляет готовый объект в \cs{catalog}. Если этот номер уже есть, возвращает \cs{false}.
+		\item \cs{public static Publications? Find(int id)} перебирает \cs{catalog} и ищет экземпляр по \cs{Id}. Если такого номера нет, возвращает \cs{null}.
+		\item \cs{public static bool Remove(int id)} ищет экземпляр по номеру и удаляет его из \cs{catalog}, если он свободен. Если номер не найден или экземпляр выдан, возвращает \cs{false}.
+	\end{itemize}
+	
+	\newpage
+	
+	\section*{Publications — выдача и просмотр}
+	
+	\begin{itemize}
+		\item \cs{public static bool Issue(int id)} находит экземпляр через \cs{Find(id)}. Если он существует и свободен, записывает \cs{true} в его поле \cs{isIssued}. Возвращает \cs{true} при успехе и \cs{false}, если экземпляра нет или он уже выдан.
+		\item \cs{public static bool Return(int id)} находит экземпляр через \cs{Find(id)}. Если он выдан, записывает \cs{false} в его поле \cs{isIssued}. Возвращает \cs{true} при успехе и \cs{false}, если экземпляра нет или он уже свободен.
+	\end{itemize}
+	
+	\textbf{Статический метод просмотра}
+	\begin{verbatim}
+		public static List<Publications> ViewCatalog(
+		string type = "", string status = "", string query = "")
+	\end{verbatim}
+	
+	Метод один раз перебирает \cs{catalog}. Для каждого издания проверяет три условия. Пустая строка отключает соответствующую проверку.
+	
+	\begin{itemize}
+		\item \cs{type} — «книга», «журнал» или «аудиокнига». Метод проверяет фактический тип объекта через \cs{publication is Book}, \cs{publication is Magazine} или \cs{publication is AudioBook}.
+		\item \cs{status} — «свободно» или «выдано». Для «свободно» требуется \cs{IsIssued == false}, для «выдано» — \cs{IsIssued == true}.
+		\item \cs{query} — часть имени автора или названия. Достаточно совпадения в одном из этих полей. Поиск идёт без учёта регистра.
+	\end{itemize}
+	
+	В новый список попадают только издания, прошедшие все включённые проверки. Команда меню печатает полученный список.
+	
+	\begin{verbatim}
+		Publications.ViewCatalog();
+		Publications.ViewCatalog("книга", "свободно", "Пушкин");
+	\end{verbatim}
+	
+	Первый вызов возвращает весь каталог. Второй выбирает свободные книги, у которых «Пушкин» встречается в имени автора или названии.
+	
+	\section*{Book, Magazine и AudioBook}
+	
+	Каждый класс наследуется от \cs{Publications}. Его конструктор принимает автора, название, год и ещё одно число. Автор, название и год передаются в базовый конструктор через \cs{base(author, title, year)}.
+	
+	\begin{itemize}
+		\item \textbf{Book.} Поле \cs{private readonly int pages;} хранит число страниц. Конструктор принимает его четвёртым аргументом. \cs{ToString()} дописывает к строке из \cs{base.ToString()} тип «Книга» и число страниц.
+		\item \textbf{Magazine.} Поле \cs{private readonly int issueNumber;} хранит номер выпуска. Конструктор принимает его четвёртым аргументом. \cs{ToString()} дописывает тип «Журнал» и номер выпуска.
+		\item \textbf{AudioBook.} Поле \cs{private readonly int durationMinutes;} хранит длительность в минутах. Конструктор принимает её четвёртым аргументом. \cs{ToString()} дописывает тип «Аудиокнига» и длительность.
+	\end{itemize}
+	
+	Во всех трёх классах метод объявляется как \cs{public override string ToString()}.
+	
+	\newpage
+	
+	\section*{Reader}
+	
+	Один объект соответствует одному человеку. Класс хранит общий список зарегистрированных читателей. У каждого читателя свой список взятых экземпляров.
+	
+	\textbf{Поля}
+	\begin{verbatim}
+		private static List<Reader> readers = new List<Reader>();
+		private List<Publications> books = new List<Publications>();
+	\end{verbatim}
+	\cs{readers} — общий список, изначально пустой. \cs{books} — книги, журналы и аудиокниги, которые сейчас у конкретного читателя.
+	
+	\textbf{Статические методы}
+	\begin{itemize}
+		\item \cs{public static Reader Register(string name)} создаёт читателя с номером \cs{readers.Count + 1}, добавляет его в \cs{readers} и возвращает объект.
+		\item \cs{public static Reader? Find(int id)} ищет в \cs{readers} читателя по номеру. Если номер не найден, возвращает \cs{null}.
+		\item \cs{public static Reader? FindBorrower(Publications publication)} перебирает читателей и возвращает того, у кого \cs{HasBook(publication)} равно \cs{true}. Если такого читателя нет, возвращает \cs{null}.
+	\end{itemize}
+	
+	\textbf{Свойства и конструктор.} \cs{Id} и \cs{Name} доступны для чтения. Конструктор \cs{public Reader(int id, string name)} присваивает номер и имя. Новый читатель начинает с пустым списком.
+	
+	\textbf{Методы конкретного читателя}
+	\begin{itemize}
+		\item \cs{public bool CanBorrow()} возвращает результат проверки \cs{books.Count < 3}.
+		\item \cs{public bool HasBook(Publications publication)} проверяет, есть ли этот экземпляр в \cs{books}.
+		\item \cs{public bool AddBook(Publications publication)} добавляет экземпляр в \cs{books}, если есть свободное место и этого экземпляра ещё нет в списке. Возвращает \cs{true} при добавлении.
+		\item \cs{public bool RemoveBook(Publications publication)} удаляет экземпляр из \cs{books}. Возвращает \cs{true}, если экземпляр был в списке и удалён.
+		\item \cs{public override string ToString()} возвращает имя читателя и список его изданий. Для каждого берёт строку из его \cs{ToString()}. Если список пуст, возвращает имя и сообщение «Нет взятых изданий».
+	\end{itemize}
+	
+	\newpage
+	
+	\section*{Program}
+	
+	Читает данные с клавиатуры, вызывает методы \cs{Publications} и \cs{Reader} и выводит результат.
+	
+	\textbf{Меню и ввод}
+	\begin{itemize}
+		\item \cs{static void Main()} читает номер команды в цикле и вызывает её обработчик. Команда \cs{0} завершает работу.
+		\item \cs{static void AddFromInput()} читает тип и данные издания, создаёт нужный объект и передаёт его в \cs{Publications.Add()}. Затем показывает номер добавленного экземпляра.
+		\item \cs{static void RemoveFromInput()} спрашивает номер экземпляра, вызывает \cs{Publications.Remove(id)} и показывает результат.
+		\item \cs{static void ShowCatalog()} читает три строки фильтра и передаёт их в \cs{Publications.ViewCatalog(type, status, query)} и печатает каждый полученный экземпляр через \cs{ToString()}.
+		\item \cs{static int ReadInt(string prompt, int minimum = 1)} повторяет вопрос, пока пользователь не введёт целое число от указанного минимума.
+		\item \cs{static string ReadText(string prompt)} читает строку, убирает пробелы по краям и повторяет запрос при пустом вводе.
+	\end{itemize}
+	
+	\section*{Выдача и возврат}
+	
+	\textbf{Выдача.} \cs{static void IssueFromInput()} выполняет команду выдачи.
+	
+	\begin{enumerate}
+		\item Читает номер издания и получает экземпляр через \cs{Publications.Find(id)}. Если издания нет или \cs{IsIssued} равно \cs{true}, выводит сообщение и завершает команду.
+		\item Читает номер читателя и вызывает \cs{Reader.Find(readerId)}. При вводе \cs{0} спрашивает имя и получает объект нового читателя через \cs{Reader.Register(name)}. Если введённый номер не найден, выводит сообщение и завершает команду.
+		\item Проверяет \cs{reader.CanBorrow()}. Если у читателя уже три издания, выдача отменяется.
+		\item Вызывает \cs{Publications.Issue(id)}. При успехе передаёт найденный экземпляр в \cs{reader.AddBook(publication)}. Если добавление в список читателя не удалось, отменяет смену статуса через \cs{Publications.Return(id)}.
+	\end{enumerate}
+	
+	\textbf{Возврат.} \cs{static void ReturnFromInput()} выполняет команду возврата.
+	
+	\begin{enumerate}
+		\item Читает номер экземпляра и находит его через \cs{Publications.Find(id)}. Если номер не найден или экземпляр свободен, выводит сообщение и завершает команду.
+		\item Находит читателя, у которого сейчас экземпляр, через \cs{Reader.FindBorrower(publication)}. Если читатель не найден, выводит сообщение об ошибке.
+		\item Вызывает \cs{Publications.Return(id)}, чтобы снова сделать экземпляр доступным. При успехе удаляет его из списка найденного читателя через \cs{reader.RemoveBook(publication)}.
+	\end{enumerate}
+	
+	\textbf{Пример.} При выдаче книги № 12 Маше поле \cs{isIssued} становится \cs{true}, и та же книга появляется в списке Маши. При возврате поле становится \cs{false}, а книга исчезает из списка Маши. В общем каталоге она есть до выдачи, во время выдачи и после возврата.
+	
+\end{document}
