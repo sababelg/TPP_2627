@@ -1,0 +1,15 @@
+C:\Users\anoni\Documents\sch10tpp\LibraryProject\code\obj\Debug\net9.0\BookLibrary.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\anoni\Documents\sch10tpp\LibraryProject\code\obj\Debug\net9.0\BookLibrary.AssemblyInfoInputs.cache
+C:\Users\anoni\Documents\sch10tpp\LibraryProject\code\obj\Debug\net9.0\BookLibrary.AssemblyInfo.cs
+C:\Users\anoni\Documents\sch10tpp\LibraryProject\code\obj\Debug\net9.0\BookLibrary.csproj.CoreCompileInputs.cache
+C:\Users\anoni\Documents\sch10tpp\LibraryProject\code\obj\Debug\net9.0\BookLibrary.sourcelink.json
+C:\Users\anoni\Documents\sch10tpp\LibraryProject\code\obj\Debug\net9.0\BookLibrary.dll
+C:\Users\anoni\Documents\sch10tpp\LibraryProject\code\obj\Debug\net9.0\refint\BookLibrary.dll
+C:\Users\anoni\Documents\sch10tpp\LibraryProject\code\obj\Debug\net9.0\BookLibrary.pdb
+C:\Users\anoni\Documents\sch10tpp\LibraryProject\code\bin\Debug\net9.0\BookLibrary.exe
+C:\Users\anoni\Documents\sch10tpp\LibraryProject\code\bin\Debug\net9.0\BookLibrary.deps.json
+C:\Users\anoni\Documents\sch10tpp\LibraryProject\code\bin\Debug\net9.0\BookLibrary.runtimeconfig.json
+C:\Users\anoni\Documents\sch10tpp\LibraryProject\code\bin\Debug\net9.0\BookLibrary.dll
+C:\Users\anoni\Documents\sch10tpp\LibraryProject\code\bin\Debug\net9.0\BookLibrary.pdb
+C:\Users\anoni\Documents\sch10tpp\LibraryProject\code\obj\Debug\net9.0\BookLibrary.genruntimeconfig.cache
+C:\Users\anoni\Documents\sch10tpp\LibraryProject\code\obj\Debug\net9.0\ref\BookLibrary.dll
